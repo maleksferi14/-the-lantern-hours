@@ -24,6 +24,7 @@ jobs:
           find source -maxdepth 4 -type f -print
 
       - name: Build ROM
+        shell: bash
         run: |
           set -e
           mapfile -t files < <(find source -name Makefile)
