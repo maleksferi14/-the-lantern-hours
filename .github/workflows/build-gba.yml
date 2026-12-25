@@ -1,0 +1,45 @@
+name: Build THE LANTERN HOURS (GBA)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'THE_LANTERN_HOURS_SOURCE_STAGE1_STARTER.zip'
+      - '.github/workflows/build-gba.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract source
+        run: |
+          mkdir source
+          unzip -q THE_LANTERN_HOURS_SOURCE_STAGE1_STARTER.zip -d source
+          find source -maxdepth 4 -type f -print
+
+      - name: Build ROM
+        run: |
+          set -e
+          mapfile -t files < <(find source -name Makefile)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No Makefile found in the ZIP."
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            make -C "$(dirname "$file")"
+          done
+          mkdir -p output
+          find source -iname '*.gba' -exec cp {} output/ \;
+          test -n "$(find output -name '*.gba' -print -quit)"
+
+      - name: Upload GBA ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-lantern-hours-gba
+          path: output/*.gba
