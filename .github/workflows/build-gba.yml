@@ -22,7 +22,9 @@ jobs:
           mkdir source
           unzip -q THE_LANTERN_HOURS_SOURCE_STAGE1_STARTER.zip -d source
           find source -maxdepth 4 -type f -print
-
+      - name: Install GBA development tools
+        shell: bash
+        run: dkp-pacman -Sy --noconfirm gba-dev
       - name: Build ROM
         shell: bash
         run: |
